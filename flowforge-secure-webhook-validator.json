@@ -1,0 +1,110 @@
+{
+  "name": "FlowForge AI — Secure Webhook Header Auth & JSON Validator",
+  "nodes": [
+    {
+      "id": "sticky_sec",
+      "name": "FlowForge Security Pattern",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ],
+      "parameters": {
+        "width": 540,
+        "height": 150,
+        "content": "## FlowForge AI — Zero-Trust Webhook Gatekeeper\nEnable Header Auth on the Webhook node and enforce strict payload validation.\nFull self-hosted hardening guide: https://n8n-ai-automations-hub.web.app/guides/self-hosted-n8n-docker-security-checklist"
+      }
+    },
+    {
+      "id": "secure_webhook",
+      "name": "Authenticated Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flowforge-secure-intake",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode"
+      }
+    },
+    {
+      "id": "validate_if",
+      "name": "Validate Required Fields",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "leftValue": "={{ $json.body.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "respond_ok",
+      "name": "Respond 200 Validated",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        220
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"accepted\", \"validatedBy\": \"FlowForge AI\" }"
+      }
+    }
+  ],
+  "connections": {
+    "Authenticated Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Required Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Required Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Validated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "creator": "FlowForge AI (https://n8n-ai-automations-hub.web.app)"
+  }
+}

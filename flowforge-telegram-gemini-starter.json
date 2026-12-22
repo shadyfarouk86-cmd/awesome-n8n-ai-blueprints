@@ -1,0 +1,117 @@
+{
+  "name": "FlowForge AI — Free Telegram + Google Gemini Smart Responder (Starter)",
+  "nodes": [
+    {
+      "id": "sticky_brand",
+      "name": "FlowForge AI Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 160,
+        "content": "## FlowForge AI — Free Starter Blueprint\nBuilt by FlowForge AI (https://n8n-ai-automations-hub.web.app)\n\n1. Add your Telegram Bot Token & Google Gemini API Key.\n2. Activate the workflow and message your bot.\n3. Need Supabase RAG, Twilio Voice, or WhatsApp Restaurant Ordering? Visit https://n8n-ai-automations-hub.web.app"
+      }
+    },
+    {
+      "id": "trigger_telegram",
+      "name": "Telegram Incoming Message",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        320
+      ],
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      }
+    },
+    {
+      "id": "gemini_model",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        460,
+        500
+      ],
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash"
+      }
+    },
+    {
+      "id": "ai_agent",
+      "name": "FlowForge Starter AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        320
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a concise, helpful business assistant powered by FlowForge AI. Answer clearly in under 4 sentences and flag urgent inquiries."
+        }
+      }
+    },
+    {
+      "id": "telegram_reply",
+      "name": "Send Telegram Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        760,
+        320
+      ],
+      "parameters": {
+        "chatId": "={{ $(\"Telegram Incoming Message\").item.json.message.chat.id }}",
+        "text": "={{ $json.output }}"
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Incoming Message": {
+      "main": [
+        [
+          {
+            "node": "FlowForge Starter AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "FlowForge Starter AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FlowForge Starter AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "creator": "FlowForge AI (https://n8n-ai-automations-hub.web.app)"
+  }
+}
